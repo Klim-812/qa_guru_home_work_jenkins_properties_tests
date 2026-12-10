@@ -11,7 +11,7 @@ def pytest_addoption(parser):
     parser.addoption(
         "--headless",
         default="True",
-        choices=("True", "False"),
+        choices=("True", "False", "true", "false"), # Jenkins только строчные понимает для Bool
         help="Headless mode"
     )
     parser.addoption(
@@ -48,7 +48,7 @@ def driver(request):
     # Достаем значения из командной строки
     browser = request.config.getoption("--browser")
     browser_version = request.config.getoption("--browser_version")
-    headless = request.config.getoption("--headless") == "True"
+    headless = request.config.getoption("--headless").lower() == "true"
     window_size = request.config.getoption("--window_size")
     base_url = request.config.getoption("--base_url")
     remote_url = request.config.getoption("--remote_url")
