@@ -22,7 +22,7 @@ def pytest_addoption(parser):
     parser.addoption(
         "--browser",
         default="chrome",
-        choices=("chrome", "mozilla", "firefox", "safari", "opera", "edge"),
+        choices=("chrome", "mozilla", "safari", "opera", "edge"),
         help="Browser to use"
     )
     parser.addoption(

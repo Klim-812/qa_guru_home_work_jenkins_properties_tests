@@ -1,5 +1,6 @@
 # cd tests
 # pytest test_text_box_form.py -v
+# pytest -s --headless=True
 # pytest -m smoke -s
 # pytest -m regression -s
 # allure serve allure-results сделать отчет в аллюр
