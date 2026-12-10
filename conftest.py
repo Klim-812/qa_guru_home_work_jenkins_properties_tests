@@ -97,5 +97,5 @@ def driver(request):
 
 @pytest.fixture(scope="function")
 def text_box_page(driver):
-    return TextBoxForm(driver)
+    return TextBoxForm(driver).open()
 

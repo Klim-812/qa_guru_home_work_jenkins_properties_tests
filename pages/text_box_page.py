@@ -5,7 +5,6 @@ from selenium.webdriver.support import expected_conditions as ec
 
 
 class TextBoxForm:
-    URL = "https://qa-guru.github.io/one-page-form/text-box.html"
 
     FULL_NAME_FIELD = (By.ID, "userName")
     EMAIL_FIELD = (By.ID, "userEmail")
