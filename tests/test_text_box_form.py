@@ -116,4 +116,3 @@ class TestTextBox:
     def test_special_broken(self, text_box_page, full_name, expected_name):
         text_box_page.fill_full_name(full_name).submit()
         assert text_box_page.get_name() == expected_name
-

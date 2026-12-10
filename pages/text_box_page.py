@@ -5,7 +5,6 @@ from selenium.webdriver.support import expected_conditions as ec
 
 
 class TextBoxForm:
-
     FULL_NAME_FIELD = (By.ID, "userName")
     EMAIL_FIELD = (By.ID, "userEmail")
     CURRENT_ADDRESS_FIELD = (By.ID, "currentAddress")
@@ -60,7 +59,6 @@ class TextBoxForm:
     def email_field_error(self):
         field = self.driver.find_element(*self.EMAIL_FIELD)
         return self.driver.execute_script("return arguments[0].validationMessage;", field)
-
 
     def get_name(self):
         self.wait.until(ec.visibility_of_element_located(self.OUTPUT_DATA_NAME))

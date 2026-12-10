@@ -7,11 +7,12 @@ from utils import attach
 
 load_dotenv()
 
+
 def pytest_addoption(parser):
     parser.addoption(
         "--headless",
         default="True",
-        choices=("True", "False", "true", "false"), # Jenkins только строчные понимает для Bool
+        choices=("True", "False", "true", "false"),  # Jenkins только строчные понимает для Bool
         help="Headless mode"
     )
     parser.addoption(
@@ -40,7 +41,6 @@ def pytest_addoption(parser):
         default="",
         help="Selenoid URL (without auth)"
     )
-
 
 
 @pytest.fixture(scope="function")
@@ -98,4 +98,3 @@ def driver(request):
 @pytest.fixture(scope="function")
 def text_box_page(driver):
     return TextBoxForm(driver).open()
-
