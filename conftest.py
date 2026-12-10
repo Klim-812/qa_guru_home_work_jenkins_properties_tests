@@ -2,39 +2,88 @@ import os
 import pytest
 from dotenv import load_dotenv
 from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
 from pages.text_box_page import TextBoxForm
 from utils import attach
 
 load_dotenv()
 
-@pytest.fixture(scope="function")
-def driver():
-    # Создаем объект опций
-    options = webdriver.ChromeOptions()
-    # Добавляем аргумент для скрытого запуска (без окна)
-    options.add_argument("--headless")
-    # Окно в fhd, потому что падает на маленьком экране из-за того что кнопку не видит
-    options.add_argument("--window-size=1920,1080")
-
-    # Для видео в jenkins
-    selenoid_capabilities = {
-        "browserName": "chrome",
-        #"browserVersion": "latest",
-        # падает если указать с версиями selenium.common.exceptions.InvalidArgumentException: Message: Requested environment is not available
-        "selenoid:options": {
-            "enableVNC": True,
-            "enableVideo": True
-        }
-    }
-    options.capabilities.update(selenoid_capabilities)
-
-    # drv = webdriver.Chrome(options=options)
-    # тут у нас запуск в селеноиде
-    drv = webdriver.Remote(
-        command_executor="https://user1:1234@selenoid.qa.guru/wd/hub",
-        options=options
+def pytest_addoption(parser):
+    parser.addoption(
+        "--headless",
+        default="True",
+        choices=("True", "False"),
+        help="Headless mode"
     )
+    parser.addoption(
+        "--window_size",
+        default="1920,1080",
+        help="Window size (e.g. 1920,1080)"
+    )
+    parser.addoption(
+        "--browser",
+        default="chrome",
+        choices=("chrome", "mozilla", "firefox", "safari", "opera", "edge"),
+        help="Browser to use"
+    )
+    parser.addoption(
+        "--browser_version",
+        default="128.0",
+        help="Browser version to use"
+    )
+    parser.addoption(
+        "--base_url",
+        default="https://qa-guru.github.io/one-page-form/text-box.html",
+        help="Site URL"
+    )
+    parser.addoption(
+        "--remote_url",
+        default="",
+        help="Selenoid URL (without auth)"
+    )
+
+
+
+@pytest.fixture(scope="function")
+def driver(request):
+    # Достаем значения из командной строки
+    browser = request.config.getoption("--browser")
+    browser_version = request.config.getoption("--browser_version")
+    headless = request.config.getoption("--headless") == "True"
+    window_size = request.config.getoption("--window_size")
+    base_url = request.config.getoption("--base_url")
+    remote_url = request.config.getoption("--remote_url")
+
+    options = webdriver.ChromeOptions()
+    if headless:
+        options.add_argument("--headless")
+    options.add_argument(f"--window-size={window_size}")
+
+    if remote_url:
+        # Берем логин и пароль (локально из .env, в Jenkins - из переменных окружения)
+        login = os.getenv("LOGIN")
+        password = os.getenv("PASSWORD")
+
+        # Собираем URL
+        auth_url = f"https://{login}:{password}@{remote_url}"
+
+        # Для видео в jenkins
+        selenoid_capabilities = {
+            "browserName": browser,
+            "browserVersion": browser_version,
+            "selenoid:options": {
+                "enableVNC": True,
+                "enableVideo": True
+            }
+        }
+        options.capabilities.update(selenoid_capabilities)
+
+        drv = webdriver.Remote(command_executor=auth_url, options=options)
+    else:
+        drv = webdriver.Chrome(options=options)
+
+    # Открываем сайт (чтобы не хардкодить в Page Object)
+    drv.get(base_url)
+
     yield drv
 
     # attach до закрытия окна
@@ -48,4 +97,5 @@ def driver():
 
 @pytest.fixture(scope="function")
 def text_box_page(driver):
-    return TextBoxForm(driver).open()
+    return TextBoxForm(driver)
+

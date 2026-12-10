@@ -24,7 +24,6 @@ class TextBoxForm:
         self.wait = WebDriverWait(driver, 5)
 
     def open(self):
-        self.driver.get(self.URL)
         self.driver.maximize_window()
         return self
 
