@@ -70,12 +70,14 @@ def driver(request):
         # Для видео в jenkins
         selenoid_capabilities = {
             "browserName": browser,
-            "browserVersion": browser_version,
             "selenoid:options": {
                 "enableVNC": True,
                 "enableVideo": True
             }
         }
+        if browser_version:
+            selenoid_capabilities["browserVersion"] = browser_version
+
         options.capabilities.update(selenoid_capabilities)
 
         drv = webdriver.Remote(command_executor=auth_url, options=options)
