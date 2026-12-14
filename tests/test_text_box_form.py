@@ -107,7 +107,7 @@ class TestTextBox:
     @allure.story("Негативный тест")
     @allure.title('Неверное имя')
     @allure.description("В этом кейсе специально неверные параметры что бы был упавший")
-    #@pytest.mark.skip // Использовался skip для второй дз по jenkins
+    @pytest.mark.skip  #Использовался skip для второй дз по jenkins
     @pytest.mark.smoke
     @pytest.mark.parametrize(
         "full_name, expected_name",
